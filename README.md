@@ -13,6 +13,8 @@ A macOS menu bar app that acts as your default browser and routes each link to a
 
 Shunt registers as a handler for `http`/`https` URLs. When you set it as your default browser, every link you click outside a browser is sent to Shunt, which matches it against an ordered list of rules (first match wins) and forwards it to the chosen browser. Anything unmatched goes to a fallback browser.
 
+Local HTML files are routed too. They have no host for a pattern to match, so only rules based purely on the source app apply to them.
+
 A rule matches on a URL pattern, the app the link was clicked in, or both. Patterns use `*` as a wildcard and can narrow to a path as well as a host:
 
 | Pattern | Matches |

@@ -122,6 +122,20 @@ import Testing
         let rule = Rule(pattern: "*", browserID: chrome)
         #expect(!RuleMatcher.matches(rule, url: url("mailto:a@b.com"), sourceApp: nil))
     }
+
+    @Test(arguments: [
+        URL(fileURLWithPath: "/tmp/my report #1.html"),
+        URL(string: "file:///tmp/my%20report%20%231.html")!,
+    ])
+    func localFilesOnlyMatchRulesWithoutAPattern(file: URL) {
+        for pattern in ["*", "*/*", "*.html", "/tmp/*"] {
+            #expect(!RuleMatcher.matches(Rule(pattern: pattern, browserID: chrome), url: file, sourceApp: slack))
+            #expect(!RuleMatcher.matches(Rule(pattern: pattern, sourceApp: slack, browserID: chrome), url: file, sourceApp: slack))
+        }
+        let sourceOnly = Rule(sourceApp: slack, browserID: chrome)
+        #expect(RuleMatcher.matches(sourceOnly, url: file, sourceApp: slack))
+        #expect(!RuleMatcher.matches(sourceOnly, url: file, sourceApp: nil))
+    }
 }
 
 @Suite struct ChromiumProfileParsing {

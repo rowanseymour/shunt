@@ -37,11 +37,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Receives local HTML files, which macOS delivers as an open-documents event.
+    /// Web links never get here because `handleGetURL` replaces AppKit's own handler.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let sourceApp = sourceApp(of: NSAppleEventManager.shared().currentAppleEvent)
+        for url in urls {
+            AppModel.shared.route(url, from: sourceApp)
+        }
+    }
+
     @objc private func handleGetURL(_ event: NSAppleEventDescriptor, replyEvent: NSAppleEventDescriptor) {
         guard let urlString = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
               let url = URL(string: urlString) else { return }
-        let senderPID = event.attributeDescriptor(forKeyword: keySenderPID)?.int32Value
-        let sourceApp = senderPID.flatMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
-        AppModel.shared.route(url, from: sourceApp)
+        AppModel.shared.route(url, from: sourceApp(of: event))
+    }
+
+    /// Bundle identifier of the app that sent the event, if it's still running.
+    private func sourceApp(of event: NSAppleEventDescriptor?) -> String? {
+        let senderPID = event?.attributeDescriptor(forKeyword: keySenderPID)?.int32Value
+        return senderPID.flatMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
     }
 }
