@@ -3,8 +3,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @State private var editingRule: Rule?
-    @State private var editingIsNew = false
+    @ViewState private var editingRule: Rule?
+    @ViewState private var editingIsNew = false
 
     var body: some View {
         @Bindable var model = model

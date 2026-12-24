@@ -9,10 +9,11 @@ VERSION="${1:-}"
 APP="build/Shunt.app"
 
 # assemble the app bundle for the host arch, then cross-compile the other
-# slice and merge (SwiftPM's own --arch flags require full Xcode)
+# slice and merge (SwiftPM's own --arch flags require full Xcode). Only the app is
+# cross-compiled because the test dependencies' macros have to run on the host.
 bin/build
 [[ "$(uname -m)" == "arm64" ]] && OTHER="x86_64" || OTHER="arm64"
-swift build -c release --triple "$OTHER-apple-macosx"
+swift build -c release --triple "$OTHER-apple-macosx" --product Shunt
 OTHER_BIN="$(swift build -c release --triple "$OTHER-apple-macosx" --show-bin-path)/Shunt"
 lipo -create "$APP/Contents/MacOS/Shunt" "$OTHER_BIN" -output "$APP/Contents/MacOS/Shunt.universal"
 mv "$APP/Contents/MacOS/Shunt.universal" "$APP/Contents/MacOS/Shunt"

@@ -9,9 +9,9 @@ struct RuleEditor: View {
     let profilesByBrowser: [String: [BrowserProfile]]
     let onSave: (Rule) -> Void
 
-    @State private var rule: Rule
-    @State private var patternText: String
-    @State private var sourceAppText: String
+    @ViewState private var rule: Rule
+    @ViewState private var patternText: String
+    @ViewState private var sourceAppText: String
 
     init(rule: Rule, isNew: Bool, browsers: [Browser], profilesByBrowser: [String: [BrowserProfile]], onSave: @escaping (Rule) -> Void) {
         self.isNew = isNew
